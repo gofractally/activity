@@ -1,0 +1,7 @@
+{
+  "html": "index.html",
+  "entry": "tests/web.ts",
+  "imports": {
+    "/common/common-lib.js": "tests/dock.ts"
+  }
+}
