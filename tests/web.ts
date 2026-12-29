@@ -1,5 +1,4 @@
 import "../src/main";
-import "../public/js/data.js";
 import { allow, first, requests } from "./dock";
 import { equal, find, run, test, turn } from "./test";
 

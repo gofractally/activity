@@ -1,4 +1,4 @@
-// What the page says and when (site/js/ways.js), and the data layer acting on it (public/js/data.js, run here
+// What the page says and when (site/js/ways.js), and the data layer acting on it (site/js/data.js, run here
 // against a library that records what was asked of it).
 //   node --test tests/
 const test = require("node:test");
@@ -173,7 +173,7 @@ test("every i links to a part of the write-up that is there", () => {
 });
 
 // THE DATA LAYER, run as the page runs it, with a library that records what was asked.
-const layer = readFileSync(join(__dirname, "../public/js/data.js"), "utf8");
+const layer = readFileSync(join(__dirname, "../site/js/data.js"), "utf8");
 const run = async ({ top = false, hello = { account: "alice", supervisor: true }, answer } = {}) => {
     const asked = [];
     const made = { plugin: 0, ready: 0 };
@@ -199,7 +199,7 @@ const run = async ({ top = false, hello = { account: "alice", supervisor: true }
         },
     };
     const context = vm.createContext({ window, __library: library, Event: class { constructor(type) { this.type = type; } }, Promise, Object, Error });
-    const source = layer.replace(/^import (\{[^}]+\}) from "\/common\/common-lib\.js";$/m, "const $1 = __library;");
+    const source = layer.replace(/^import (\{[^}]+\}) from "\.\.\/\.\.\/src\/home";$/m, "const $1 = __library;");
     assert.notEqual(source, layer, "the layer imports the network's library, and nothing else");
     assert.equal((layer.match(/^import /gm) || []).length, 1);
     vm.runInContext(`(() => {${source}\n})()`, context);

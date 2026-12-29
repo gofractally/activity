@@ -1,5 +1,5 @@
 #!/bin/sh
-# The page on made-up rows (data/mock.js in place of public/js/data.js), for looking at with no network behind it.
+# The page on made-up rows (data/mock.js in place of site/js/data.js), for looking at with no network behind it.
 #   tools/preview.sh <folder>     writes the page into <folder> (made if it is not there); serve that folder
 # Each file is put in place whole (written beside its place, then moved over it); nothing is deleted.
 set -eu
@@ -13,6 +13,6 @@ put "$here/site/js/ways.js" "$out/js/ways.js"
 put "$here/site/js/app.js" "$out/js/app.js"
 put "$here/data/mock.js" "$out/js/data.js"
 # (The preview has no network: the two files the network serves are left out, and the data layer is a plain script.)
-sed -e '/\/common\/preferences.js/d' -e '/modulepreload/d' -e 's|<script type="module" src="js/data.js"></script>|<script defer src="js/data.js"></script>|' -e 's|<script type="module" src="/src/main.ts"></script>|<link rel="stylesheet" href="style.css"><script defer src="js/ways.js"></script><script defer src="js/app.js"></script>|' "$here/index.html" > "$out/index.html.tmp"
+sed -e '/\/common\/preferences.js/d' -e '/modulepreload/d' -e 's|<script type="module" src="/src/main.ts"></script>|<link rel="stylesheet" href="style.css"><script defer src="js/ways.js"></script><script defer src="js/app.js"></script><script defer src="js/data.js"></script>|' "$here/index.html" > "$out/index.html.tmp"
 mv "$out/index.html.tmp" "$out/index.html"
 echo "preview written to $out"

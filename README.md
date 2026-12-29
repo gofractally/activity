@@ -18,7 +18,7 @@ The browser tests load the real page with a test-only Home interface. The Node t
 
 ## Integration
 
-- The SDK web profile bundles the entry in `src/main.ts` and serves the static files in `public/`. The small data module imports the network's own `/common/common-lib.js` and calls `clientPlugin().signedLog` through Home.
+- The SDK web profile bundles the entry in `src/main.ts` and serves the static files in `public/`. The SDK bundles the data adapter with the page. At runtime it imports the network's own `/common/common-lib.js` and calls `clientPlugin().signedLog` through Home.
 - Activity asks for 50 rows at a time, then requests a single transaction by time and name for its bytes. A failed read clears the previous results. Only a click on **Ask me again** explicitly asks Home to repeat a permission prompt.
 - The host supplies `/common/preferences.js`. The generated policy permits framing by Home and prevents the app opening its own frames.
 - Psinet owns the package and listing transactions. The application provides the Store metadata and artwork in `profile.json` and `appstore/`.

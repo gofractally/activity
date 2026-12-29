@@ -27,7 +27,7 @@ test("the browser-only application uses the SDK web profile and declares its dep
     assert.match(plan, /^home = /m);
     assert.match(plan, /^supervisor = /m);
     assert.doesNotMatch(plan, /^\[(?:service|plugin|query)\]/m);
-    assert.deepEqual(filesOf("public").sort(), ["public/icon.svg", "public/js/data.js"]);
+    assert.deepEqual(filesOf("public").sort(), ["public/icon.svg"]);
     assert.equal(existsSync(at("public", "js", "mock.js")), false);
 });
 
@@ -53,13 +53,15 @@ test("the document says host-only, and every file it names is in the site", () =
     const named = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
     const own = named.filter((name) => !name.startsWith("/common/"));
     assert.deepEqual(named.filter((name) => name.startsWith("/common/")).sort(), ["/common/common-lib.js", "/common/preferences.js"]);
-    assert.deepEqual(own, ["icon.svg", "/src/main.ts", "js/data.js"]);
+    assert.deepEqual(own, ["icon.svg", "/src/main.ts"]);
     assert.deepEqual(own.filter(name => !name.startsWith("/")).map(name => "public/" + name).sort(), filesOf("public").sort());
     const imports = [...read("src", "main.ts").matchAll(/^import "(.*)";$/gm)].map(([,p]) => p);
-    assert.deepEqual(imports, ["../site/style.css", "../site/js/ways.js", "../site/js/app.js"]);
+    assert.deepEqual(imports, ["../site/style.css", "../site/js/ways.js", "../site/js/app.js", "../site/js/data.js"]);
     for (const path of imports) assert.ok(existsSync(at("src", path)), path);
     // Modules execute in document order. The classic preferences script runs before both.
-    assert.ok(html.indexOf("/src/main.ts") < html.indexOf("js/data.js"));
+    assert.equal(html.includes("/src/main.ts"), true);
+    assert.match(read("src", "home.ts"), /const library = "\/common\/common-lib.js";/);
+    assert.match(read("src", "home.ts"), /await import\(library\)/);
     // The policy lets no script or style written into the document run: there is none.
     assert.ok(!/<script(?![^>]* src=)/.test(html));
     assert.ok(!/<style|\sstyle=|\son[a-z]+=/.test(html));
@@ -67,7 +69,7 @@ test("the document says host-only, and every file it names is in the site", () =
 
 test("nothing from the log is put on the page as markup, and nothing is read on a timer", () => {
     for (const file of ["app.js", "data.js", "ways.js"]) {
-        const source = read(file === "data.js" ? "public" : "site", "js", file);
+        const source = read("site", "js", file);
         for (const way of ["innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "DOMParser", "createContextualFragment", "srcdoc", "eval(", "new Function", "setInterval", "import("]) assert.ok(!source.includes(way), `${file}: ${way}`);
         // No style is written by script (the policy would refuse it), and nothing is kept by this page.
         assert.ok(!/\.style\b|\bstyle:/.test(source), `${file}: a style`);
@@ -104,7 +106,7 @@ test("the preview is the page itself, with made-up rows in place of the data lay
     // The made-up layer answers the same calls as the real one.
     const calls = (source) => [...source.slice(source.indexOf("window.ActivityData = {")).matchAll(/^\s{4,8}(who|rows|row)\b/gm)].map((m) => m[1]);
     assert.deepEqual(calls(read("data", "mock.js")), ["who", "rows", "row"]);
-    assert.deepEqual(calls(read("public", "js", "data.js")), ["who", "rows", "row"]);
+    assert.deepEqual(calls(read("site", "js", "data.js")), ["who", "rows", "row"]);
     // And it is not part of the site.
     assert.ok(!filesOf("public").some((file) => /mock/.test(file)));
 });
